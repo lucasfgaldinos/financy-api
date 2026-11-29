@@ -1,11 +1,12 @@
 import { db } from '../prisma/db';
+import type { TransactionType } from '../types/transaction.types';
 
 interface Transaction {
   id: string;
   description: string;
   amount: number;
   date: Date;
-  type: 'expense' | 'income';
+  type: TransactionType;
   userId: string;
   createdAt: Date;
   updatedAt: Date;
@@ -16,7 +17,7 @@ interface Category {
   id: string;
   name: string;
   color: string;
-  type: 'expense' | 'income';
+  type: TransactionType;
   createdAt: Date;
   updatedAt: Date;
   transactions?: Transaction[];
@@ -25,7 +26,7 @@ interface Category {
 type GlobalCategoryInput = {
   name: string;
   color: string;
-  type: 'expense' | 'income';
+  type: TransactionType;
 };
 
 const globalCategories: GlobalCategoryInput[] = [

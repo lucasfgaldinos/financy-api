@@ -17,3 +17,21 @@ export const createTransactionSchema = z.object({
     error: () => ({ message: 'Tipo inválido.' }),
   }),
 });
+
+export const getTransactionsSchema = z.object({
+  month: z.string().optional(),
+  year: z.string().optional(),
+  type: z
+    .enum(['expense', 'income'], {
+      error: () => ({ message: 'Tipo inválido.' }),
+    })
+    .optional(),
+  categoryId: z
+    .string()
+    .refine(isValidObjectId, {
+      message: 'Categoria inválida.',
+    })
+    .optional(),
+});
+
+export type GetTransactionsQuery = z.infer<typeof getTransactionsSchema>;
