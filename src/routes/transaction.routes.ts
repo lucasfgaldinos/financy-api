@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import z from 'zod';
 import { createTransaction } from '../controllers/transactions/createTransaction.controller';
 import { getTransactions } from '../controllers/transactions/getTransactions.controller';
 import {
@@ -14,7 +14,11 @@ export const transactionRoutes = async (
   fastify.route({
     method: 'POST',
     url: '/',
-    schema: { body: zodToJsonSchema(createTransactionSchema) },
+    schema: {
+      body: z.toJSONSchema(createTransactionSchema, {
+        target: 'draft-7',
+      }),
+    },
     handler: createTransaction,
   });
 
@@ -22,7 +26,11 @@ export const transactionRoutes = async (
   fastify.route({
     method: 'GET',
     url: '/',
-    schema: { querystring: zodToJsonSchema(getTransactionsSchema) },
+    schema: {
+      querystring: z.toJSONSchema(getTransactionsSchema, {
+        target: 'draft-7',
+      }),
+    },
     handler: getTransactions,
   });
 };
