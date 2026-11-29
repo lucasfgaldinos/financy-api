@@ -1,3 +1,5 @@
+import type { CategorySummary } from "./category.types";
+
 export type TransactionType = 'expense' | 'income';
 
 export interface TransactionFilter {
@@ -8,4 +10,11 @@ export interface TransactionFilter {
   };
   type?: TransactionType;
   categoryId?: string;
+}
+
+export interface TransactionSummary {
+  totalExpenses: number
+  totalIncomes: number
+  balance: number
+  expensesByCategory: CategorySummary[]
 }

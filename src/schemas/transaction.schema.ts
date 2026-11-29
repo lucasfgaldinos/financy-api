@@ -31,4 +31,10 @@ export const getTransactionsSchema = z.object({
     .optional(),
 });
 
+export const getTransactionsSummarySchema = z.object({
+  month: z.string({message: "O mês é obrigatório."}),
+  year: z.string({message: "O mês é obrigatório."}),
+})
+
 export type GetTransactionsQuery = z.infer<typeof getTransactionsSchema>;
+export type GetTransactionsSummaryQuery = z.infer<typeof getTransactionsSummarySchema>;

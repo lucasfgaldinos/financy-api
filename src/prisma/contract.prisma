@@ -36,8 +36,8 @@ model Transaction {
   createdAt      temporal.CreatedAt
   updatedAt      temporal.UpdatedAt
 
-  categoryId String
-  category Category @relation(fields: [categoryId], references: [id])
+  categoryId     ObjectId
+  category       Category @relation(fields: [categoryId], references: [id])
 
   @@map("transactions")
 

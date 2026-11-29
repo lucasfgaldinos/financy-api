@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'30a57d991839767eed49a8fb04ed37cfc4ce38dc6ea483dda56f847203e68aab'>;
+  StorageHashBase<'79c2ddf16b5ddb0ea2d51f6d7c69411c2e3a9b477343d984eef643c9c7052ab6'>;
 export type ExecutionHash =
   ExecutionHashBase<'f3df182524004e4abbbd5933fa60b080ab8ddb6f88d4aee1818f5b723ba03535'>;
 export type ProfileHash =
@@ -182,7 +182,7 @@ type ContractBase = Omit<
                   readonly properties: {
                     readonly _id: { readonly bsonType: 'objectId' };
                     readonly amount: { readonly bsonType: 'double' };
-                    readonly categoryId: { readonly bsonType: 'string' };
+                    readonly categoryId: { readonly bsonType: 'objectId' };
                     readonly createdAt: { readonly bsonType: 'date' };
                     readonly date: { readonly bsonType: 'date' };
                     readonly description: { readonly bsonType: 'string' };
@@ -321,7 +321,7 @@ type ContractBase = Omit<
               };
               readonly categoryId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;

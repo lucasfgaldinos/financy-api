@@ -5,7 +5,9 @@ import { getTransactions } from '../controllers/transactions/getTransactions.con
 import {
   createTransactionSchema,
   getTransactionsSchema,
+  getTransactionsSummarySchema,
 } from '../schemas/transaction.schema';
+import { getTransactionsSummary } from '../controllers/transactions/getTransactionsSummary.controller';
 
 export const transactionRoutes = async (
   fastify: FastifyInstance,
@@ -32,5 +34,17 @@ export const transactionRoutes = async (
       }),
     },
     handler: getTransactions,
+  });
+
+  // Buscar sumário de transações
+  fastify.route({
+    method: 'GET',
+    url: '/summary',
+    schema: {
+      querystring: z.toJSONSchema(getTransactionsSummarySchema, {
+        target: 'draft-7',
+      }),
+    },
+    handler: getTransactionsSummary,
   });
 };
