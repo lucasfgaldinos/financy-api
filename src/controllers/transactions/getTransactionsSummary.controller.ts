@@ -1,9 +1,11 @@
-import type { FastifyReply, FastifyRequest } from "fastify";
-import type { GetTransactionsSummaryQuery } from "../../schemas/transaction.schema";
+import { MongoFieldFilter } from '@prisma/orm-mongo/query-ast';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import { db } from "../../prisma/db";
-import { MongoFieldFilter } from "@prisma/orm-mongo/query-ast";
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import { db } from '../../prisma/db';
+import type { GetTransactionsSummaryQuery } from '../../schemas/transaction.schema';
+import type { CategorySummary } from '../../types/category.types';
+import type { TransactionSummary } from '../../types/transaction.types';
 
 dayjs.extend(utc);
 
@@ -18,31 +20,71 @@ export const getTransactionsSummary = async (
     return;
   }
 
-  const {month, year} = request.query
+  const { month, year } = request.query;
 
-  if(!month || !year) {
-    reply.status(400).send({error: 'Ano e Mês são obrigatórios.'})
-    return
+  if (!month || !year) {
+    reply.status(400).send({ error: 'Ano e Mês são obrigatórios.' });
+    return;
   }
 
   const startDate = dayjs.utc(`${year}-${month}-01`).startOf('month').toDate();
   const endDate = dayjs.utc(startDate).endOf('month').toDate();
 
   try {
-    const transactions = await db.orm.transactions.where({
-      userId,
-      
-    }).where(MongoFieldFilter.gte('date', startDate).and(
-        MongoFieldFilter.lte('date', endDate))
-    )
+    const transactions = await db.orm.transactions
+      .where({
+        userId,
+      })
+      .where(
+        MongoFieldFilter.gte('date', startDate).and(
+          MongoFieldFilter.lte('date', endDate),
+        ),
+      )
       .include('category')
       .all();
 
-    reply.send(transactions);
+    let totalExpenses = 0;
+    let totalIncomes = 0;
+    const groupedExpenses = new Map<string, CategorySummary>();
+
+    for (const transaction of transactions) {
+      if (transaction.type === 'expense') {
+        const existing = groupedExpenses.get(transaction.categoryId) ?? {
+          categoryId: transaction.category.id,
+          categoryName: transaction.category.name,
+          categoryColor: transaction.category.color,
+          amount: 0,
+          percentage: 0,
+        };
+
+        existing.amount += transaction.amount;
+        groupedExpenses.set(transaction.categoryId, existing);
+
+        totalExpenses += transaction.amount;
+      } else {
+        totalIncomes += transaction.amount;
+      }
+    }
+
+    const summary: TransactionSummary = {
+      totalExpenses,
+      totalIncomes,
+      balance: totalIncomes - totalExpenses,
+      expensesByCategory: Array.from(groupedExpenses.values())
+        .map((entry) => ({
+          ...entry,
+          percentage: Number.parseFloat(
+            ((entry.amount / totalExpenses) * 100).toFixed(2),
+          ),
+        }))
+        .sort((a, b) => b.amount - a.amount),
+    };
+
+    reply.send(summary);
   } catch (error) {
     request.log.error('Erro ao listar transações.');
     reply.status(500).send({ error, message: 'Erro ao listar transações.' });
   }
 
-  return
-}
+  return;
+};
