@@ -1,13 +1,15 @@
 import type { FastifyInstance } from 'fastify';
 import z from 'zod';
 import { createTransaction } from '../controllers/transactions/createTransaction.controller';
+import { deleteTransaction } from '../controllers/transactions/deleteTransaction.controller';
 import { getTransactions } from '../controllers/transactions/getTransactions.controller';
+import { getTransactionsSummary } from '../controllers/transactions/getTransactionsSummary.controller';
 import {
   createTransactionSchema,
+  deleteTransactionSchema,
   getTransactionsSchema,
   getTransactionsSummarySchema,
 } from '../schemas/transaction.schema';
-import { getTransactionsSummary } from '../controllers/transactions/getTransactionsSummary.controller';
 
 export const transactionRoutes = async (
   fastify: FastifyInstance,
@@ -46,5 +48,17 @@ export const transactionRoutes = async (
       }),
     },
     handler: getTransactionsSummary,
+  });
+
+  // Deleta uma transação
+  fastify.route({
+    method: 'DELETE',
+    url: '/:id',
+    schema: {
+      params: z.toJSONSchema(deleteTransactionSchema, {
+        target: 'draft-7',
+      }),
+    },
+    handler: deleteTransaction,
   });
 };
