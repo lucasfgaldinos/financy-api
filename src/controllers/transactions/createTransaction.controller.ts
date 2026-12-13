@@ -6,7 +6,7 @@ export const createTransaction = async (
   request: FastifyRequest,
   reply: FastifyReply,
 ): Promise<void> => {
-  const userId = 'PSdf37412#$!@#48sf7dasdkjfasd809&';
+  const userId = request.userId;
 
   if (!userId) {
     return reply.status(401).send({ error: 'Usuário não autenticado.' });

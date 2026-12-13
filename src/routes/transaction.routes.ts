@@ -4,6 +4,7 @@ import { createTransaction } from '../controllers/transactions/createTransaction
 import { deleteTransaction } from '../controllers/transactions/deleteTransaction.controller';
 import { getTransactions } from '../controllers/transactions/getTransactions.controller';
 import { getTransactionsSummary } from '../controllers/transactions/getTransactionsSummary.controller';
+import { authMiddleware } from '../middlewares/auth.middleware';
 import {
   createTransactionSchema,
   deleteTransactionSchema,
@@ -14,6 +15,8 @@ import {
 export const transactionRoutes = async (
   fastify: FastifyInstance,
 ): Promise<void> => {
+  fastify.addHook('preHandler', authMiddleware);
+
   // Criação de transação
   fastify.route({
     method: 'POST',
