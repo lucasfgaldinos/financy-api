@@ -12,6 +12,9 @@ const envSchema = z.object({
     ['dev', 'test', 'prod'],
     "NODE_ENV deve ser 'dev', 'test' ou 'prod'.",
   ),
+  FIREBASE_PRIVATE_KEY: z.string().optional(),
+  FIREBASE_PROJECT_ID: z.string().optional(),
+  FIREBASE_CLIENT_EMAIL: z.string().optional(),
 });
 
 const _env = envSchema.safeParse(process.env);
