@@ -36,6 +36,12 @@ export const getTransactionsSummarySchema = z.object({
   year: z.string({ message: 'O mês é obrigatório.' }),
 });
 
+export const getHistoricalTransactionsSchema = z.object({
+  month: z.coerce.number().min(1).max(12),
+  year: z.coerce.number().min(2020).max(2040),
+  months: z.coerce.number().min(1).max(12).optional(),
+});
+
 export const deleteTransactionSchema = z.object({
   id: z.string().refine(isValidObjectId, { message: 'Id inválido.' }),
 });
@@ -43,5 +49,8 @@ export const deleteTransactionSchema = z.object({
 export type GetTransactionsQuery = z.infer<typeof getTransactionsSchema>;
 export type GetTransactionsSummaryQuery = z.infer<
   typeof getTransactionsSummarySchema
+>;
+export type GetHistoricalTransactionsQuery = z.infer<
+  typeof getHistoricalTransactionsSchema
 >;
 export type DeleteTransactionParams = z.infer<typeof deleteTransactionSchema>;

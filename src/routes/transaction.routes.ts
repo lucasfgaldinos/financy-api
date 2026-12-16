@@ -2,12 +2,14 @@ import type { FastifyInstance } from 'fastify';
 import z from 'zod';
 import { createTransaction } from '../controllers/transactions/createTransaction.controller';
 import { deleteTransaction } from '../controllers/transactions/deleteTransaction.controller';
+import { getHistoricalTransactions } from '../controllers/transactions/getHistoricalTransaction.controller';
 import { getTransactions } from '../controllers/transactions/getTransactions.controller';
 import { getTransactionsSummary } from '../controllers/transactions/getTransactionsSummary.controller';
 import { authMiddleware } from '../middlewares/auth.middleware';
 import {
   createTransactionSchema,
   deleteTransactionSchema,
+  getHistoricalTransactionsSchema,
   getTransactionsSchema,
   getTransactionsSummarySchema,
 } from '../schemas/transaction.schema';
@@ -51,6 +53,18 @@ export const transactionRoutes = async (
       }),
     },
     handler: getTransactionsSummary,
+  });
+
+  // Buscar histórico de transações
+  fastify.route({
+    method: 'GET',
+    url: '/historical',
+    schema: {
+      querystring: z.toJSONSchema(getHistoricalTransactionsSchema, {
+        target: 'draft-7',
+      }),
+    },
+    handler: getHistoricalTransactions,
   });
 
   // Deleta uma transação
